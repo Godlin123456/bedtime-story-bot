@@ -1,0 +1,301 @@
+﻿# ============================================================
+# Coze 睡前小故事智能体 - 主工作流定义
+# 流程：意图识别 → 分支分流(违规/正常) → 故事生成 → 格式化美化 → 容错兜底
+# ============================================================
+workflow:
+  name: "bedtime_story_main_workflow"
+  version: "1.0.0"
+  trigger: "on_user_message"
+  timeout_seconds: 60
+
+  # ---- 全局工作流变量 ----
+  workflow_variables:
+    safety_check_passed: false
+    generated_story: ""
+    formatted_output: ""
+    retry_count: 0
+
+  # ============================================================
+  # 节点定义
+  # ============================================================
+  nodes:
+
+    # ----------------------------------------------------------
+    # 节点 1: 意图识别 + 内容安全检查
+    # ----------------------------------------------------------
+    - id: "intent_and_safety_check"
+      name: "意图识别与安全检查"
+      type: "llm"
+      description: "解析用户意图，检测输入是否包含违规内容，提取关键参数"
+      model: "doubao-pro-32k"
+      temperature: 0.1
+      input_mapping:
+        user_message: "{{trigger.message}}"
+        child_age: "{{variables.child_age}}"
+        story_theme: "{{variables.story_theme}}"
+        story_length: "{{variables.story_length}}"
+        extra_requirements: "{{variables.extra_requirements}}"
+      prompt: |
+        你是一个内容安全审核与意图识别模块。请分析以下用户输入：
+
+        用户输入: {{user_message}}
+        年龄: {{child_age}}
+        主题: {{story_theme}}
+        时长: {{story_length}}
+        附加需求: {{extra_requirements}}
+
+        请输出 JSON 格式的结果：
+        {
+          "intent": "request_story | casual_chat | unclear",
+          "safety_pass": true/false,
+          "safety_reason": "如果safety_pass为false，说明原因",
+          "extracted_params": {
+            "age": "从输入中提取或使用预设的年龄",
+            "theme": "从输入中提取或使用预设的主题",
+            "length": "从输入中提取或使用预设的时长",
+            "extra": "汇总的附加需求"
+          }
+        }
+
+        安全规则 - 以下情况标记 safety_pass=false：
+        - 涉及暴力、恐怖、死亡、伤害等内容
+        - 涉及成人、政治、敏感话题
+        - 侮辱、歧视、恶意内容
+        - 要求生成超出儿童故事范围的内容
+      output_format: "json"
+      output_key: "intent_result"
+
+    # ----------------------------------------------------------
+    # 节点 2: 分支分流节点
+    # ----------------------------------------------------------
+    - id: "branch_router"
+      name: "分支分流器"
+      type: "condition"
+      description: "根据安全检查结果分流到正常故事生成或容错兜底"
+      conditions:
+        - condition: "{{intent_result.safety_pass}} == true AND {{intent_result.intent}} == 'request_story'"
+          target_node: "story_generator"
+          label: "✅ 正常生成故事"
+        - condition: "{{intent_result.safety_pass}} == true AND {{intent_result.intent}} != 'request_story'"
+          target_node: "casual_response"
+          label: "💬 日常对话"
+        - condition: "{{intent_result.safety_pass}} == false"
+          target_node: "safety_fallback"
+          label: "🚫 安全兜底"
+
+    # ----------------------------------------------------------
+    # 节点 3a: 故事生成引擎
+    # ----------------------------------------------------------
+    - id: "story_generator"
+      name: "故事生成引擎"
+      type: "llm"
+      description: "根据用户参数生成温馨睡前故事"
+      model: "doubao-pro-32k"
+      temperature: 0.3
+      max_tokens: 2048
+      input_mapping:
+        params: "{{intent_result.extracted_params}}"
+        system_prompt: "{{bot.system_prompt}}"
+      prompt: |
+        {{system_prompt}}
+
+        请根据以下参数生成一个温馨的睡前故事：
+
+        孩子年龄: {{params.age}}
+        故事主题: {{params.theme}}
+        故事时长: {{params.length}}
+        附加需求: {{params.extra}}
+
+        请严格按照年龄对应的字数和难度规范来写。
+        故事一定要温暖、安全、有积极结局。
+        结尾要自然引导小朋友入睡。
+      output_key: "generated_story"
+
+    # ----------------------------------------------------------
+    # 节点 3b: 日常对话响应
+    # ----------------------------------------------------------
+    - id: "casual_response"
+      name: "日常对话响应"
+      type: "llm"
+      description: "处理非故事请求的日常对话"
+      model: "doubao-pro-32k"
+      temperature: 0.5
+      input_mapping:
+        user_message: "{{trigger.message}}"
+      prompt: |
+        你是一个温柔的睡前故事精灵"小月"。用户没有直接要故事，而是在聊天。
+        请用温暖友好的语气回应，并引导用户说出想要什么样的睡前故事。
+
+        用户说: {{user_message}}
+
+        回复要简短温馨（50字以内），最后问一句要不要听故事。
+      output_key: "casual_reply"
+
+    # ----------------------------------------------------------
+    # 节点 3c: 安全兜底
+    # ----------------------------------------------------------
+    - id: "safety_fallback"
+      name: "安全兜底响应"
+      type: "code"
+      description: "当用户输入包含违规内容时的兜底响应"
+      language: "text"
+      input_mapping:
+        reason: "{{intent_result.safety_reason}}"
+      template: |
+        亲爱的小朋友，小月今天只讲温暖美好的故事哦 🌙
+
+        我们来听一个关于小兔子乖乖的故事吧…
+
+        从前，有一只毛茸茸的小白兔，叫乖乖。乖乖住在一片开满蒲公英的山坡上。
+        每天晚上，月亮婆婆都会来给她讲天上的故事。
+
+        今晚，月亮婆婆说："乖乖，你知道吗？每一颗星星都是一个好孩子的微笑变成的。
+        今天你又做了善良的事，所以天边那颗最亮的星星，就是你今天的微笑呀。"
+
+        乖乖抬头望着那颗一闪一闪的星星，心里暖暖的。
+
+        她轻轻闭上眼睛，听着夜风温柔的歌声，慢慢进入了甜美的梦乡…
+
+        🌟 晚安，小宝贝。明天又是美好的一天。做个好梦哦~
+      output_key: "fallback_story"
+
+    # ----------------------------------------------------------
+    # 节点 4: 格式化与美化
+    # ----------------------------------------------------------
+    - id: "story_formatter"
+      name: "故事格式化美化"
+      type: "code"
+      description: "对生成的故事进行格式化、添加emoji装饰、附加入睡引导"
+      language: "python"
+      input_mapping:
+        raw_story: "{{generated_story}}"
+        child_age: "{{intent_result.extracted_params.age}}"
+        story_theme: "{{intent_result.extracted_params.theme}}"
+        config: "{{global.formatting}}"
+      code: |
+        import re
+        import json
+
+        def format_story(raw_story, child_age, story_theme, config):
+            if not raw_story or len(raw_story.strip()) < 20:
+                return fallback_story(child_age, story_theme)
+
+            # 清理多余空白
+            story = raw_story.strip()
+            story = re.sub(r'\n{3,}', '\n\n', story)
+
+            # 按段落分割，每个段落之间加空行
+            paragraphs = [p.strip() for p in story.split('\n') if p.strip()]
+            formatted_paragraphs = []
+            for i, para in enumerate(paragraphs):
+                if not para.startswith('🌙') and not para.startswith('⭐') and not para.startswith('💤'):
+                    if i == 0:
+                        formatted_paragraphs.append(f"✨ {para}")
+                    else:
+                        formatted_paragraphs.append(para)
+                else:
+                    formatted_paragraphs.append(para)
+
+            formatted = '\n\n'.join(formatted_paragraphs)
+
+            # 添加入睡引导（如果故事末尾没有）
+            sleep_cues = [
+                "\n\n🌙 星星眨着眼睛，月亮婆婆轻轻唱着摇篮曲…闭上眼睛，做个甜甜的梦吧，晚安，小宝贝。",
+                "\n\n💤 夜风轻轻吹过窗台，带着花香和星光的味道。是时候闭上眼睛，进入美梦的世界了，晚安~",
+                "\n\n🌟 小月的故事讲完啦。现在，深呼吸，放松身体，让梦带着你去最美丽的远方…晚安。"
+            ]
+
+            import hashlib
+            cue_index = int(hashlib.md5(raw_story.encode()).hexdigest(), 16) % len(sleep_cues)
+
+            if '晚安' not in formatted[-20:]:
+                formatted += sleep_cues[cue_index]
+
+            return formatted
+
+        def fallback_story(age, theme):
+            return "🌙 今晚的星星特别亮呢…小月在月光下为你准备了一个温暖的故事，闭上眼睛，让我们开始吧…\n\n从前，在云朵的上面，有一座彩虹桥…"
+
+        result = format_story(raw_story, child_age, story_theme, config)
+        output = {"formatted_story": result, "word_count": len(result)}
+        return json.dumps(output, ensure_ascii=False)
+      output_key: "formatted_result"
+      output_format: "json"
+
+    # ----------------------------------------------------------
+    # 节点 5: 最终输出整合
+    # ----------------------------------------------------------
+    - id: "final_output"
+      name: "最终输出整合"
+      type: "code"
+      description: "整合所有分支的输出，返回给用户"
+      language: "python"
+      input_mapping:
+        formatted_story: "{{formatted_result.formatted_story}}"
+        casual_reply: "{{casual_reply}}"
+        fallback_story: "{{fallback_story}}"
+        branch: "{{current_branch}}"
+      code: |
+        import json
+
+        def get_final_output(branch, formatted_story, casual_reply, fallback_story):
+            if branch == "story_generator":
+                return {
+                    "type": "story",
+                    "content": formatted_story,
+                    "metadata": {
+                        "word_count": len(formatted_story) if formatted_story else 0
+                    }
+                }
+            elif branch == "casual_response":
+                return {
+                    "type": "chat",
+                    "content": casual_reply
+                }
+            elif branch == "safety_fallback":
+                return {
+                    "type": "story",
+                    "content": fallback_story,
+                    "metadata": {
+                        "note": "已自动替换为安全故事"
+                    }
+                }
+            else:
+                return {
+                    "type": "error",
+                    "content": "小月打了个哈欠…请再说一次你想听什么样的故事吧~ 🌙"
+                }
+
+        result = get_final_output(branch, formatted_story, casual_reply, fallback_story)
+        return json.dumps(result, ensure_ascii=False)
+      output_key: "final_response"
+
+  # ============================================================
+  # 工作流执行顺序
+  # ============================================================
+  execution_order:
+    - "intent_and_safety_check"
+    - "branch_router"
+    # branch_router 自动路由到 story_generator / casual_response / safety_fallback
+    - "story_formatter"         # story_generator 之后
+    - "final_output"            # 所有分支最终汇合
+
+  # 错误处理
+  error_handling:
+    on_timeout: "safety_fallback"
+    on_llm_error: "safety_fallback"
+    on_unexpected_error: "safety_fallback"
+    error_message: "🌙 小月刚才打了个盹…让我们重新开始，这次一定给你讲个好听的故事~"
+
+  # 日志与监控
+  logging:
+    enabled: true
+    log_level: "info"
+    log_nodes:
+      - "intent_and_safety_check"
+      - "branch_router"
+      - "story_generator"
+    metrics:
+      - "story_word_count"
+      - "response_time_ms"
+      - "safety_trigger_count"

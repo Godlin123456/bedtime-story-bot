@@ -1,0 +1,97 @@
+﻿# ============================================================
+# Coze 睡前小故事智能体 - 前端快捷一键故事按钮配置
+# ============================================================
+quick_buttons:
+  display_style: "card_grid"
+  section_title: "🌟 今晚想听什么故事？"
+  section_subtitle: "点击按钮，立即生成专属睡前故事"
+  max_buttons_per_row: 2
+
+  buttons:
+    - id: "btn_bunny_moon"
+      name: "🐰 小兔子和月亮"
+      description: "一只小兔子在月光下发现神奇花园的温暖故事"
+      preset_params:
+        child_age: "5-6"
+        story_theme: "animals"
+        story_length: "medium"
+        extra_requirements: "故事主角是一只叫棉花糖的小白兔，它在月亮下发现了一个会发光的神奇花园"
+      color: "#8B7EC8"
+      gradient: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)"
+      icon: "🐰"
+      sort_order: 1
+      tags: ["热门", "动物", "梦幻"]
+      badge: "👑 最受欢迎"
+
+    - id: "btn_star_fairy"
+      name: "⭐ 星星仙子的礼物"
+      description: "一颗小星星变成仙子，给勇敢的孩子送礼物"
+      preset_params:
+        child_age: "7-8"
+        story_theme: "dreams"
+        story_length: "medium"
+        extra_requirements: "有一颗小星星变成了仙子，她发现了一个特别勇敢的小朋友"
+      color: "#F0C27A"
+      gradient: "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)"
+      icon: "⭐"
+      sort_order: 2
+      tags: ["梦幻", "勇气"]
+      badge: ""
+
+    - id: "btn_forest_friends"
+      name: "🌲 森林里的小伙伴"
+      description: "小松鼠和小刺猬一起帮助迷路萤火虫回家的故事"
+      preset_params:
+        child_age: "3-4"
+        story_theme: "friendship"
+        story_length: "short"
+        extra_requirements: "小松鼠松松和小刺猬球球在森林里遇到了一只迷路的萤火虫"
+      color: "#6BCB77"
+      gradient: "linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)"
+      icon: "🌲"
+      sort_order: 3
+      tags: ["低龄", "友谊", "动物"]
+      badge: "🧒 3-4岁优选"
+
+    - id: "btn_cloud_castle"
+      name: "☁️ 云朵上的城堡"
+      description: "小朋友在梦中飞上云朵城堡，遇见各种奇妙朋友"
+      preset_params:
+        child_age: "5-6"
+        story_theme: "dreams"
+        story_length: "long"
+        extra_requirements: "小朋友睡觉后梦见自己飞到了一座云朵上的城堡，那里有会说话的糖果和唱歌的花朵"
+      color: "#FF6B6B"
+      gradient: "linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)"
+      icon: "☁️"
+      sort_order: 4
+      tags: ["想象", "梦幻", "长篇"]
+      badge: ""
+
+  # 按钮交互行为
+  behavior:
+    on_click: "auto_submit"
+    show_loading_animation: true
+    loading_text: "🌙 小月正在为你编织故事…"
+    loading_duration_estimate: true
+    show_params_before_send: false       # 直接发送，不显示参数确认
+    haptic_feedback: true                # 移动端触觉反馈
+
+  # 按钮样式
+  styles:
+    border_radius: "16px"
+    shadow: "0 4px 15px rgba(0,0,0,0.1)"
+    hover_effect: "scale(1.02)"
+    transition: "all 0.3s ease"
+    font_family: "'PingFang SC', 'Microsoft YaHei', sans-serif"
+    card_padding: "20px"
+    title_font_size: "16px"
+    description_font_size: "12px"
+    badge_style: "pill"
+
+  # 刷新/换一批
+  shuffle:
+    enabled: true
+    shuffle_button_text: "🎲 换一批故事"
+    max_shuffles_per_session: 5
+    pool_size: 10                      # 随机故事池有10个预设

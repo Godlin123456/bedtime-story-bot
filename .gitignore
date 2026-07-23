@@ -1,0 +1,8 @@
+﻿# 包含 API Key 的文件
+scripts/*.py
+story.py
+verify.py
+debug_api.py
+
+# 但保留不含 Key 的公开文件
+!scripts/README.md

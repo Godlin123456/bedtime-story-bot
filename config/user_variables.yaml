@@ -1,0 +1,81 @@
+﻿# ============================================================
+# Coze 睡前小故事智能体 - 用户输入变量配置
+# ============================================================
+user_input_variables:
+  - variable_name: "child_age"
+    display_name: "👶 孩子年龄"
+    type: "enum"
+    required: true
+    default: "5-6"
+    options:
+      - value: "3-4"
+        label: "3-4岁"
+        description: "语言简单，动物故事，200-400字"
+      - value: "5-6"
+        label: "5-6岁"
+        description: "友情主题，有简单情节，400-700字"
+      - value: "7-8"
+        label: "7-8岁"
+        description: "勇气成长主题，完整故事，700-1000字"
+      - value: "9+"
+        label: "9岁以上"
+        description: "想象力丰富，适度哲理，1000-1500字"
+    placeholder: "请选择孩子的年龄阶段"
+
+  - variable_name: "story_theme"
+    display_name: "🎨 故事主题"
+    type: "enum"
+    required: true
+    default: "animals"
+    options:
+      - value: "animals"
+        label: "🐰 可爱动物"
+        description: "小兔子、小熊、小鸟等动物朋友的冒险"
+      - value: "nature"
+        label: "🌸 自然魔法"
+        description: "花朵、星星、月亮、彩虹等自然元素"
+      - value: "friendship"
+        label: "🤝 友谊与分享"
+        description: "朋友之间互相帮助、分享快乐"
+      - value: "courage"
+        label: "⭐ 勇气与成长"
+        description: "勇敢面对小挑战，获得成长"
+      - value: "family"
+        label: "🏠 温暖家庭"
+        description: "家庭成员之间的爱与陪伴"
+      - value: "dreams"
+        label: "💭 甜蜜梦境"
+        description: "关于梦和想象力的奇妙故事"
+      - value: "random"
+        label: "🎲 随机惊喜"
+        description: "随机选择一个温馨主题"
+    placeholder: "请选择故事主题"
+
+  - variable_name: "story_length"
+    display_name: "⏱️ 故事时长"
+    type: "enum"
+    required: true
+    default: "medium"
+    options:
+      - value: "short"
+        label: "🕐 短篇 (约3分钟)"
+        description: "适合入睡快的孩子，300-500字"
+      - value: "medium"
+        label: "🕑 中篇 (约5分钟)"
+        description: "标准睡前故事长度，500-800字"
+      - value: "long"
+        label: "🕒 长篇 (约8分钟)"
+        description: "适合想要慢慢入睡的孩子，800-1200字"
+      - value: "auto"
+        label: "🤖 智能匹配"
+        description: "根据年龄自动匹配最佳长度"
+    placeholder: "请选择希望的故事时长"
+
+  - variable_name: "extra_requirements"
+    display_name: "💡 附加需求"
+    type: "string"
+    required: false
+    default: ""
+    max_length: 200
+    placeholder: "例如：小主角叫乐乐、加入小猫配角、今晚有月亮等…"
+    description: "输入任何特别的愿望，比如角色名字、特定元素等（选填）"

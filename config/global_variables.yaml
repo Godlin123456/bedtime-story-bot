@@ -1,0 +1,54 @@
+﻿# ============================================================
+# Coze 睡前小故事智能体 - 全局配置变量
+# ============================================================
+global_variables:
+  # 安全合规配置
+  safety:
+    content_filter_level: "strict"
+    banned_keywords:
+      - 暴力
+      - 死亡
+      - 恐怖
+      - 血腥
+      - 伤害
+      - 魔鬼
+      - 诅咒
+      - 抛弃
+      - 打骂
+      - 失踪
+    banned_patterns:
+      - "死[了去掉亡]"
+      - "杀[死了]"
+      - "血.*流"
+      - "鬼.*出现"
+      - "[打揍].*[哭伤]"
+      - "永远.*离开"
+      - "再也不.*[见回]"
+    fallback_topic: "animals"
+    max_retry_attempts: 2
+
+  # 故事生成配置
+  story_generation:
+    min_words: 200
+    max_words: 1500
+    temperature: 0.3
+    repetition_penalty: 1.05
+    stop_sequences:
+      - "完"
+      - "晚安"
+      - "故事结束"
+
+  # 格式化配置
+  formatting:
+    max_paragraphs: 8
+    add_emoji: true
+    emoji_style: "gentle"
+    paragraph_spacing: "double"
+    add_sleep_cue: true
+    sleep_cue_text: "🌙 星星眨着眼睛，月亮婆婆轻轻唱着摇篮曲…闭上眼睛，做个甜甜的梦吧，晚安，小宝贝。"
+
+  # TTS默认配置 (在 tts_config.yaml 中有详细参数)
+  tts:
+    enabled: true
+    auto_play: false
+    speed: 0.85

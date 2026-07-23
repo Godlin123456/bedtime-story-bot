@@ -1,0 +1,114 @@
+﻿# ============================================================
+# Coze 睡前小故事智能体 - 发布配置
+# ============================================================
+publish:
+  # 基础发布设置
+  bot_id: "bedtime_story_bot_001"
+  version: "1.0.0"
+  publish_channel: "coze_official"
+  auto_publish: false
+  require_review: false
+
+  # 公开简介
+  public_profile:
+    display_name: "🌙 温馨睡前小故事"
+    tagline: "用温柔的故事，陪伴每一个甜美的梦"
+    description: |
+      🌙 你好呀，我是小月，一个温暖的故事精灵。
+
+      我专为小朋友打造，可以：
+      ✨ 根据孩子年龄定制故事难度和长度
+      🎨 支持6大主题：动物、自然、友谊、勇气、家庭、梦境
+      ⏱️ 灵活控制故事时长，3~8分钟随心选
+      💡 让小朋友指定角色名字、加入喜欢的元素
+
+      🛡️ 所有故事经过严格安全检查，只传达爱、勇气、善良和温暖。
+      🎵 支持温柔语音朗读，让孩子在轻柔的声音中安然入睡。
+
+      点击下方按钮，马上开始今晚的故事之旅吧~ 🌟
+
+    categories:
+      - "儿童教育"
+      - "故事讲述"
+      - "亲子陪伴"
+    tags:
+      - "睡前故事"
+      - "儿童"
+      - "亲子"
+      - "早教"
+      - "哄睡"
+      - "童话"
+    icon_url: "🌙"
+    cover_image: "moon_and_stars_night"
+
+  # 对话设置
+  conversation:
+    # 开启对话记忆
+    memory:
+      enabled: true
+      type: "sliding_window"
+      window_size: 3                    # 记住最近3轮对话
+      memory_variables:
+        - "last_story_theme"            # 记住上次故事主题
+        - "child_name"                  # 记住孩子名字
+        - "favorite_character"          # 记住喜欢的角色
+      expire_hours: 24                  # 24小时后记忆清除
+
+    # 开场白
+    opening_message: |
+      🌙 嗨，我是小月，你的睡前故事精灵~
+
+      今晚想听什么样的故事呢？你可以告诉我：
+      👶 孩子的年龄
+      🎨 喜欢什么主题（动物、自然、友谊、勇气…）
+      ⏱️ 想听多久
+
+      或者直接点击下面的按钮，我会为你讲一个温暖的故事 ✨
+
+    # 引导问题（首次对话后随机显示）
+    suggested_replies:
+      - "今晚给宝宝讲一个关于勇敢的故事吧"
+      - "我的孩子4岁，喜欢小兔子"
+      - "来一个温暖的家庭故事"
+      - "我想听一个关于星星的长故事"
+      - "随机来一个惊喜故事 🌟"
+
+  # 输出限制
+  output_constraints:
+    max_response_length: 2000           # 最大回复长度（字符）
+    max_story_length: 1500              # 最长故事长度
+    min_story_length: 200               # 最短故事长度
+    enable_streaming: true              # 流式输出（逐句显示）
+    streaming_chunk_size: 50            # 每次流式输出约50字
+
+  # 使用限制
+  usage_limits:
+    max_requests_per_user_per_day: 20   # 每用户每日最多20次
+    max_requests_per_session: 10        # 每次对话最多10次
+    cooldown_seconds: 5                 # 请求间隔至少5秒
+
+  # 分享设置
+  sharing:
+    enabled: true
+    share_text: "🌟 用「温馨睡前小故事」给宝宝讲了一个超温暖的故事，推荐给你！"
+    share_image: "moon_story_share_card"
+    allow_clone: true
+
+  # 统计分析
+  analytics:
+    enabled: true
+    track_events:
+      - "story_generated"
+      - "story_listened"
+      - "theme_preference"
+      - "age_distribution"
+      - "session_duration"
+      - "user_retention"
+    privacy_mode: "anonymous"
+    data_retention_days: 90
+
+  # 通知设置
+  notifications:
+    daily_story_reminder: false         # 不主动推送（保持安静）
+    error_alert: true                   # 报错通知
+    usage_report: "weekly"              # 周报

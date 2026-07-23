@@ -1,0 +1,47 @@
+﻿# ============================================================
+# Coze 睡前小故事智能体 - 知识库导入配置
+# ============================================================
+knowledge_base:
+  name: "睡前故事素材库"
+  description: "温馨睡前故事素材，包含经典故事结构、角色库、示例故事、场景描写等"
+  language: "zh-CN"
+
+  files:
+    - path: "knowledge_base/story_materials.md"
+      title: "故事素材与范例"
+      type: "markdown"
+      chunks:
+        strategy: "semantic"
+        max_chunk_size: 1500
+        overlap: 200
+
+    - path: "knowledge_base/example_stories.md"
+      title: "示例故事集"
+      type: "markdown"
+      chunks:
+        strategy: "by_heading"
+        max_chunk_size: 2000
+        overlap: 100
+
+  settings:
+    retrieval:
+      max_chunks: 5
+      similarity_threshold: 0.7
+      rerank_enabled: true
+      hybrid_search: true
+      weight_lexical: 0.3
+      weight_semantic: 0.7
+
+    embedding:
+      model: "doubao-embedding"
+      dimension: 1536
+
+    update_policy:
+      auto_refresh: true
+      refresh_interval_hours: 24
+
+  usage_in_bot:
+    auto_retrieve_on_story_request: true
+    retrieval_query_template: "睡前故事 温馨 {theme} {age_group}岁"
+    priority: "high"
+    max_context_tokens: 3000

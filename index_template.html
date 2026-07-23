@@ -1,0 +1,94 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌙 温馨睡前小故事</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'PingFang SC','Microsoft YaHei',sans-serif; background: linear-gradient(135deg, #0f0c29, #302b63, #24243e); min-height: 100vh; color: #e0d8f0; padding: 20px; }
+.container { max-width: 700px; margin: 0 auto; }
+h1 { text-align: center; font-size: 2em; margin: 30px 0 10px; }
+.sub { text-align: center; color: #a89cc8; margin-bottom: 25px; font-size: 0.95em; }
+.quick-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 25px; }
+.qbtn { background: linear-gradient(135deg, #667eea, #764ba2); border: none; color: #fff; padding: 16px 14px; border-radius: 16px; cursor: pointer; font-size: 15px; transition: all 0.3s; text-align: left; box-shadow: 0 4px 15px rgba(102,126,234,0.3); }
+.qbtn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102,126,234,0.5); }
+.qbtn .icon { font-size: 1.5em; display: block; margin-bottom: 4px; }
+.qbtn .label { font-weight: 600; }
+.qbtn .desc { font-size: 0.8em; opacity: 0.85; margin-top: 4px; }
+.form { background: rgba(255,255,255,0.05); border-radius: 16px; padding: 20px; margin-bottom: 20px; }
+.form-row { display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.form-group { flex: 1; min-width: 140px; }
+.form-group label { display: block; font-size: 0.85em; color: #a89cc8; margin-bottom: 4px; }
+.form-group select, .form-group input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.08); color: #fff; font-size: 0.95em; }
+.form-group select:focus, .form-group input:focus { outline: none; border-color: #667eea; }
+.submit-btn { width: 100%; padding: 14px; border-radius: 12px; border: none; background: linear-gradient(135deg, #f093fb, #f5576c); color: #fff; font-size: 1.1em; font-weight: 600; cursor: pointer; transition: all 0.3s; margin-top: 8px; }
+.submit-btn:hover { opacity: 0.9; transform: scale(1.01); }
+.submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.story-card { background: rgba(255,255,255,0.06); border-radius: 16px; padding: 25px; line-height: 2; font-size: 1.05em; white-space: pre-wrap; border: 1px solid rgba(255,255,255,0.1); display: none; }
+.story-card.show { display: block; }
+.loading { text-align: center; padding: 40px; display: none; color: #a89cc8; }
+.loading.show { display: block; }
+.spinner { width: 40px; height: 40px; border: 3px solid rgba(255,255,255,0.2); border-top-color: #f093fb; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 15px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.info { text-align: center; font-size: 0.8em; color: #666; margin-top: 30px; }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>🌙 温馨睡前小故事</h1>
+    <p class="sub">选好参数，小月为你讲一个温暖的故事</p>
+    <div class="quick-btns">
+        <button class="qbtn" onclick="quick('animals','棉花糖')"><span class="icon">🐰</span><span class="label">小兔子和月亮</span><span class="desc">可爱动物 · 5-6岁</span></button>
+        <button class="qbtn" onclick="quick('dreams','')" style="background:linear-gradient(135deg,#f093fb,#f5576c)"><span class="icon">⭐</span><span class="label">星星仙子的礼物</span><span class="desc">甜蜜梦境 · 7-8岁</span></button>
+        <button class="qbtn" onclick="quick('friendship','')" style="background:linear-gradient(135deg,#a8edea,#fed6e3);color:#333"><span class="icon">🌲</span><span class="label">森林小伙伴</span><span class="desc">友谊分享 · 3-4岁</span></button>
+        <button class="qbtn" onclick="quick('family','')" style="background:linear-gradient(135deg,#ffecd2,#fcb69f);color:#333"><span class="icon">☁️</span><span class="label">云朵城堡</span><span class="desc">温暖家庭 · 5-6岁</span></button>
+    </div>
+    <div class="form">
+        <div class="form-row">
+            <div class="form-group"><label>👶 孩子年龄</label><select id="age"><option value="3-4">3-4岁</option><option value="5-6" selected>5-6岁</option><option value="7-8">7-8岁</option><option value="9+">9岁以上</option></select></div>
+            <div class="form-group"><label>🎨 故事主题</label><select id="theme"><option value="animals">🐰 可爱动物</option><option value="nature">🌸 自然魔法</option><option value="friendship">🤝 友谊分享</option><option value="courage">⭐ 勇气成长</option><option value="family">🏠 温暖家庭</option><option value="dreams">💭 甜蜜梦境</option><option value="random">🎲 随机惊喜</option></select></div>
+        </div>
+        <div class="form-row"><div class="form-group"><label>💡 附加需求（选填）</label><input type="text" id="extra" placeholder="主角叫乐乐、今晚有月亮…"></div></div>
+        <button class="submit-btn" id="btn" onclick="generate()">✨ 生成睡前故事</button>
+    </div>
+    <div class="loading" id="loading"><div class="spinner"></div><p>🌙 小月正在为你编织故事…</p></div>
+    <div class="story-card" id="card"></div>
+    <p class="info">🛡️ 所有故事经过安全检查，只传达温暖与爱</p>
+</div>
+<script>
+const K="YOUR_COZE_API_KEY";
+const B="7665543709290889262";
+const A="https://api.coze.cn/open_api/v2/chat";
+async function generate(){
+    const age=document.getElementById("age").value;
+    const theme=document.getElementById("theme").value;
+    const extra=document.getElementById("extra").value.trim();
+    const map={animals:"可爱动物",nature:"自然魔法",friendship:"友谊分享",courage:"勇气成长",family:"温暖家庭",dreams:"甜蜜梦境",random:""};
+    let q=给岁小朋友讲一个睡前故事;
+    if(extra) q+=，;
+    await fetch(q);
+}
+async function quick(t,e){
+    const map={animals:"可爱动物",dreams:"甜蜜梦境",friendship:"友谊分享",family:"温暖家庭"};
+    let q=讲一个睡前故事;
+    if(e) q+=，主角叫;
+    await fetch(q);
+}
+async function fetch(q){
+    const c=document.getElementById("card");
+    const l=document.getElementById("loading");
+    const b=document.getElementById("btn");
+    c.classList.remove("show");c.textContent="";l.classList.add("show");b.disabled=true;b.textContent="🌙 生成中…";
+    try{
+        const r=await fetch(A,{method:"POST",headers:{"Authorization":Bearer ,"Content-Type":"application/json"},body:JSON.stringify({conversation_id:"",bot_id:B,user:"w",query:q,stream:!1})});
+        const d=await r.json();
+        const a=d.messages.find(m=>m.type==="answer");
+        c.textContent=a?a.content:"小月打了个盹…再试一次吧 🌙";c.classList.add("show");
+    }catch(e){c.textContent="网络出错了，请检查网络后重试";c.classList.add("show");}
+    finally{l.classList.remove("show");b.disabled=false;b.textContent="✨ 生成睡前故事";}
+}
+</script>
+</body>
+</html>
+

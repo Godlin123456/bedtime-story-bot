@@ -1,0 +1,80 @@
+﻿# ============================================================
+# Coze 睡前小故事智能体 - TTS 慢速温柔语音配置
+# ============================================================
+tts_config:
+  # 基础开关
+  enabled: true
+  provider: "volcano_tts"
+  auto_play_on_response: false
+  show_play_button: true
+  play_button_text: "🔊 小月读给你听"
+
+  # 音色选择 - 温柔女声
+  voice:
+    voice_id: "BV001_streaming"        # 火山引擎温柔女声
+    voice_name: "小月-温柔女声"
+    voice_type: "female_gentle"
+
+    # 备选音色
+    alternatives:
+      - id: "BV002_streaming"
+        name: "知性女声"
+        use_case: "7岁以上故事"
+      - id: "BV700_streaming"
+        name: "童声"
+        use_case: "3-4岁互动环节"
+
+  # 语速控制 - 慢速温柔 (核心参数)
+  speed:
+    rate: 0.75                         # 语速倍率 (0.5-2.0)，0.75=慢速
+    description: "比正常语速慢25%，营造睡前舒缓节奏"
+    age_adjustments:
+      "3-4": 0.65                      # 更小的孩子更慢
+      "5-6": 0.75
+      "7-8": 0.80
+      "9+":  0.85
+
+  # 音调 - 温柔音高
+  pitch:
+    rate: -2                           # 略微降低音调，更柔和 (-12到+12)
+    description: "稍微降低音调，让声音更低沉温柔"
+
+  # 音量
+  volume:
+    rate: 0.9                          # 90%音量，不过于大声
+    description: "适中偏温柔的音量"
+    fade_in_ms: 500                    # 淡入效果
+    fade_out_ms: 2000                  # 结尾淡出
+
+  # 停顿控制
+  pauses:
+    sentence_pause_ms: 600             # 句子间停顿 (默认400ms，增加到600)
+    paragraph_pause_ms: 1200           # 段落间停顿 (默认800ms，增加到1200)
+    end_pause_ms: 3000                 # 故事结束后的安静停顿
+    description: "加长停顿，让小朋友有时间想象和放松"
+
+  # 特殊音效
+  sound_effects:
+    enable_bgm: false                  # 关闭BGM，保持纯净声音
+    start_chime: true                  # 开头轻响提示
+    start_chime_sound: "soft_bell"     # 柔和铃声
+    end_chime: true
+    end_chime_sound: "lullaby_hum"     # 摇篮曲哼唱
+    description: "仅保留柔和的开头铃声和结尾摇篮曲"
+
+  # 并发与性能
+  performance:
+    max_concurrent_synthesis: 1
+    preload_next_segment: true
+    streaming_enabled: true
+    buffer_size_ms: 2000
+
+  # 播放界面
+  ui:
+    show_waveform: false               # 不显示波形，保持简洁
+    show_progress_bar: true
+    progress_bar_color: "#7B68EE"      # 薰衣草紫色
+    background_color: "#1a1a2e"
+    show_remaining_time: false
+    play_icon: "🌙"
+    pause_icon: "💤"
